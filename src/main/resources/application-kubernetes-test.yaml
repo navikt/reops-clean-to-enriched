@@ -1,8 +1,8 @@
 spring:
   kafka:
-    topic: team-researchops.analytics-test-clean
-    output-topic: team-researchops.analytics-test-enriched
-    website-topic: team-researchops.analytics-test-website
+    topic: team-researchops.analytics-clean-test
+    output-topic: team-researchops.analytics-enriched-test
+    website-topic: team-researchops.analytics-website-test
     consumer:
       group-id: reops-clean-to-enriched-test
     listener:
