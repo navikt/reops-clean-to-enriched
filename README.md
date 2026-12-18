@@ -77,15 +77,24 @@ Native image (krever GraalVM):
 
 ## Country data
 
-Country datasets are downloaded fresh during each build and bundled in the
-application image, not committed to Git. The nightly production rebuild refreshes
-them after this change is promoted. No runtime download or dashboard attribution
-is required. See [country enrichment](docs/ip-country.md) and
+Country datasets are downloaded fresh during each image build and bundled in the
+application image, not committed to Git. The daily `Refresh` rebuilds without cache,
+so dev and prod get new country data every day. No runtime download or dashboard
+attribution is required. See [country enrichment](docs/ip-country.md) and
 [third-party data notices](src/main/resources/THIRD-PARTY-NOTICES.md).
 
-## Deployment
+## Deployments
 
-Pushes to main test and deploy to dev. Prod promotion is manual. Daily refreshes
-rebuild the latest tagged dev/prod releases, not main HEAD. Manual deployments
-also support previous release tags for redeployment or rollback. See
-[deployment behavior and release selection](docs/deployment.md).
+The workflows call shared workflows in [navikt/reops-workflows](https://github.com/navikt/reops-workflows).
+
+| Workflow | Trigger | Behaviour |
+|---|---|---|
+| `CI` | Pull requests | Build and test. |
+| `Release` | Push to `main` | CI, build the image once, deploy it to dev and then prod, and tag the commit as `release-*` with the image reference as tag message. |
+| `Refresh` | Daily at 03:37 UTC, or manually | Rebuild the newest `release-*` tag with fresh base images, fresh country data and no build cache, and deploy it to dev and then prod. Creates no tag. Does nothing until the first release. |
+| `Roll back` | Manually, with a `release-*` tag | Deploy the image recorded in the tag to dev and prod, and create a new release tag so refresh keeps the rolled-back code. |
+| `Deploy to test` | Manually, choose the branch in "Use workflow from" | CI, build and deploy to the test app (`reops-clean-to-enriched-test`). |
+
+Dev and prod only get code from `main`. Release, refresh and rollback share one
+concurrency group, so they run one at a time in order and are never cancelled.
+A rollback lasts until the next merge to `main`, so revert the change in `main` as well.

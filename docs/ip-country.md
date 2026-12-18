@@ -25,11 +25,12 @@ Last-Modified headers in the packaged metadata when diagnosing stale results.
 
 ## Production refresh
 
-The existing daily 03:00 UTC workflow checks out the latest production tag,
-rebuilds the JAR/image, and redeploys it. Once this change has been promoted to a
-production tag, those rebuilds fetch current country data without changing the
-application source or requiring runtime network access. The workflow's Docker
-cache settings are separate from the explicitly uncached Gradle download task.
+The daily `Refresh` workflow rebuilds the newest `release-*` tag without Docker
+layer cache and redeploys it to dev and prod, so the image gets current country
+data without changing the application source or requiring runtime network access.
+`Release` builds with layer cache: if `src` and the build files are unchanged, the
+`bootJar` layer and its country data are reused until the next refresh. `Roll back`
+redeploys an existing image, with the country data it was built with.
 
 ## Runtime behavior and limitations
 
