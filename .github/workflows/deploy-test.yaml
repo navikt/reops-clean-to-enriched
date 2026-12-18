@@ -28,7 +28,7 @@ jobs:
       - name: Require test Spring profile in selected branch
         run: test -f src/main/resources/application-kubernetes-test.yaml
       - name: JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
@@ -40,7 +40,7 @@ jobs:
         run: ./gradlew bootJar
       - name: Build and push test image
         id: image
-        uses: nais/docker-build-push@v0
+        uses: nais/docker-build-push@v1
         with:
           team: team-researchops
           identity_provider: ${{ secrets.NAIS_WORKLOAD_IDENTITY_PROVIDER }}
@@ -50,7 +50,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Deploy clean-to-enriched to test
-        uses: nais/deploy/actions/deploy@v2
+        uses: nais/deploy/actions/deploy@v3
         env:
           CLUSTER: dev-gcp
           RESOURCE: .nais/nais-test.yaml
